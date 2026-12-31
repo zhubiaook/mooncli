@@ -143,11 +143,20 @@ func PlayMP3Interval(ctx context.Context, audio []byte, repeat int, interval tim
 
 func PlayMP3IntervalVolume(ctx context.Context, audio []byte, repeat int, interval time.Duration, volume float64) error {
 	return playMP3WithPlayerInterval(ctx, audio, repeat, func(path string) error {
-		if _, err := exec.LookPath("afplay"); err != nil {
-			return errors.New("afplay not found")
+		gain := strconv.FormatFloat(volume, 'f', -1, 64)
+		var player string
+		var args []string
+		if exe, err := exec.LookPath("afplay"); err == nil {
+			player, args = exe, afplayArgs(path, volume)
+		} else if exe, err := exec.LookPath("mpv"); err == nil {
+			player, args = exe, []string{"--no-config", "--no-video", "--audio-display=no", "--af=lavfi-volume=" + gain, "--", path}
+		} else if exe, err := exec.LookPath("ffplay"); err == nil {
+			player, args = exe, []string{"-nodisp", "-autoexit", "-af", "volume=" + gain, "-i", path}
+		} else {
+			return errors.New("no audio player found: install mpv or ffplay and add it to PATH")
 		}
-		if err := exec.CommandContext(ctx, "afplay", afplayArgs(path, volume)...).Run(); err != nil {
-			return fmt.Errorf("play audio with afplay: %w", err)
+		if err := exec.CommandContext(ctx, player, args...).Run(); err != nil {
+			return fmt.Errorf("play audio with %s: %w", player, err)
 		}
 		return nil
 	}, interval, volume, time.Sleep)

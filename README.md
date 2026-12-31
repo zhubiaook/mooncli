@@ -24,8 +24,7 @@ The current commands are:
 - Go `1.26.1`
 - Access to an Anthropic-compatible API endpoint
 - A local Moon CLI settings file at `~/.mooncli/settings.json`
-- macOS `afplay` for vocabulary pronunciation audio
-- macOS `afplay` for standalone text-to-speech playback
+- For `mo vb` pronunciation and `mo voice`, macOS includes `afplay`. On Windows or Linux, install `mpv` or `ffplay` (from FFmpeg) and add its executable directory to `PATH`.
 
 ## Configuration
 
@@ -53,7 +52,7 @@ Expected structure:
 }
 ```
 
-`VOLCENGINE_TTS_ENDPOINT` is optional. If omitted, TTS commands use the Volcengine V3 HTTP unidirectional endpoint. `VOLCENGINE_TTS_VOLUME` is optional and defaults to `1.0`; use values above `1.0`, such as `2.0`, to play synthesized speech louder. TTS requests synthesize MP3 audio at 24000 Hz and play it with `afplay`.
+`VOLCENGINE_TTS_ENDPOINT` is optional. If omitted, TTS commands use the Volcengine V3 HTTP unidirectional endpoint. `VOLCENGINE_TTS_VOLUME` is optional and defaults to `1.0`; use values above `1.0`, such as `2.0`, to play synthesized speech louder. TTS requests synthesize MP3 audio at 24000 Hz and use the first player found on `PATH` in this order: `afplay`, `mpv`, `ffplay`.
 
 ## Installation
 
